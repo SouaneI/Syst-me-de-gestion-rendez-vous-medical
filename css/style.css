@@ -1,0 +1,53 @@
+.calendar-day {
+  transition: all 0.2s ease;
+}
+.calendar-day:hover:not(.disabled) {
+  transform: scale(1.05);
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+}
+.time-slot {
+  transition: all 0.2s ease;
+}
+.time-slot:hover:not(.booked) {
+  background-color: #3b82f6;
+  color: white;
+}
+#doctor-modal,
+#patient-modal,
+#appointment-modal {
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+.modal-hidden {
+  opacity: 0;
+  transform: translateY(-20px);
+  pointer-events: none;
+}
+.map-container {
+  height: 400px;
+  width: 100%;
+}
+.form-input {
+  transition: all 0.3s ease;
+}
+.form-input:focus {
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.3);
+}
+.floating-label {
+  position: absolute;
+  pointer-events: none;
+  left: 12px;
+  top: 12px;
+  transition: 0.2s ease all;
+  color: #9ca3af;
+}
+input:focus ~ .floating-label,
+input:not(:placeholder-shown) ~ .floating-label,
+textarea:focus ~ .floating-label,
+textarea:not(:placeholder-shown) ~ .floating-label {
+  top: -10px;
+  left: 10px;
+  font-size: 12px;
+  background-color: white;
+  padding: 0 5px;
+  color: #3b82f6;
+}

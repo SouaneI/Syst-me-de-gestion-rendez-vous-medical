@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Système de Rendez-vous Médicaux</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Custom styles that can't be done with Tailwind */
+        .doctor-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        .time-slot:hover {
+            background-color: #22c55e;
+            color: white;
+        }
+        .selected-slot {
+            background-color: #22c55e !important;
+            color: white !important;
+        }
+        .fade-in {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Header -->
+    <header class="bg-green-600 text-white shadow-md">
+        <div class="container mx-auto px-4 py-6">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center space-x-2">
+                    <i class="fas fa-hospital text-2xl"></i>
+                    <h1 class="text-2xl font-bold">SantéPlus</h1>
+                </div>
+                <nav class="hidden md:flex space-x-6">
+                    <a href="#" class="hover:text-blue-200 transition">Accueil</a>
+                    <a href="#" class="hover:text-blue-200 transition">Médecins</a>
+                    <a href="#" class="hover:text-blue-200 transition">Services</a>
+                    <a href="#" class="hover:text-blue-200 transition">Contact</a>
+                </nav>
+                <div class="flex items-center space-x-4">
+                    <button id="loginBtn" class="bg-white text-green-600 px-4 py-2 rounded-lg font-medium hover:bg-green-50 transition">
+                        Connexion
+                    </button>
+                    <button class="md:hidden" id="mobileMenuBtn">
+                        <i class="fas fa-bars text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Mobile Menu -->
+    <div id="mobileMenu" class="hidden bg-blue-700 text-white py-4 px-4 shadow-lg">
+        <nav class="flex flex-col space-y-3">
+            <a href="#" class="hover:text-blue-200 transition">Accueil</a>
+            <a href="#" class="hover:text-blue-200 transition">Médecins</a>
+            <a href="#" class="hover:text-blue-200 transition">Services</a>
+            <a href="#" class="hover:text-blue-200 transition">Contact</a>
+        </nav>
+    </div>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-8">
+        <!-- Hero Section -->
+        <section class="bg-white rounded-xl shadow-md p-6 mb-8">
+            <div class="flex flex-col md:flex-row items-center">
+                <div class="md:w-1/2 mb-6 md:mb-0">
+                    <h2 class="text-3xl md:text-4xl font-bold text-gray-800 mb-4">Prenez rendez-vous en ligne facilement</h2>
+                    <p class="text-gray-600 mb-6">Réservez votre consultation avec nos spécialistes en quelques clics. Simple, rapide et sécurisé.</p>
+                    <button id="bookNowBtn" class="bg-green-600 text-white px-6 py-3 rounded-lg font-medium hover:bg-green-700 transition">
+                        Prendre rendez-vous
+                    </button>
+                </div>
+                <div class="md:w-1/2">
+                    <img src="https://images.unsplash.com/photo-1579684385127-1ef15d508118?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1470&q=80" 
+                         alt="Docteur souriant" 
+                         class="rounded-lg shadow-md w-full h-auto">
+                </div>
+            </div>
+        </section>
+
+        <!-- Booking Steps -->
+        <section class="bg-white rounded-xl shadow-md p-6 mb-8">
+            <h2 class="text-2xl font-bold text-gray-800 mb-6">Comment prendre rendez-vous ?</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="bg-green-50 p-6 rounded-lg text-center">
+                    <div class="bg-green-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-search text-green-600 text-2xl"></i>
+                    </div>
+                    <h3 class="font-semibold text-lg mb-2">1. Choisissez un spécialiste</h3>
+                    <p class="text-gray-600">Sélectionnez le médecin qui correspond à vos besoins.</p>
+                </div>
+                <div class="bg-blue-50 p-6 rounded-lg text-center">
+                    <div class="bg-green-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="far fa-calendar-alt text-green-600 text-2xl"></i>
+                    </div>
+                    <h3 class="font-semibold text-lg mb-2">2. Sélectionnez un créneau</h3>
+                    <p class="text-gray-600">Choisissez la date et l'heure qui vous conviennent.</p>
+                </div>
+                <div class="bg-blue-50 p-6 rounded-lg text-center">
+                    <div class="bg-green-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-check-circle text-green-600 text-2xl"></i>
+                    </div>
+                    <h3 class="font-semibold text-lg mb-2">3. Confirmez votre RDV</h3>
+                    <p class="text-gray-600">Recevez une confirmation par email et SMS.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Doctors Section -->
+        <section class="bg-white rounded-xl shadow-md p-6 mb-8">
+            <h2 class="text-2xl font-bold text-gray-800 mb-6">Nos spécialistes</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Doctor cards will be dynamically loaded here -->
+            </div>
+        </section>
+
+        <!-- Booking Modal -->
+        <div id="bookingModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+            <div class="bg-white rounded-xl shadow-xl w-full max-w-4xl max-h-[90vh] overflow-y-auto">
+                <div class="flex justify-between items-center p-6 border-b">
+                    <h3 class="text-xl font-bold">Prendre un rendez-vous</h3>
+                    <button id="closeModal" class="text-gray-500 hover:text-gray-700">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                
+                <div class="p-6">
+                    <!-- Step 1: Select Doctor -->
+                    <div id="step1" class="fade-in">
+                        <h4 class="font-semibold text-lg mb-4">1. Sélectionnez un médecin</h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+                            <!-- Doctor selection cards -->
+                        </div>
+                        <div class="flex justify-end">
+                            <button id="nextToStep2" class="bg-blue-600 text-white px-6 py-2 rounded-lg font-medium hover:bg-blue-700 transition disabled:opacity-50" disabled>
+                                Suivant <i class="fas fa-arrow-right ml-2"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Step 2: Select Date -->
+                    <div id="step2" class="hidden fade-in">
+                        <h4 class="font-semibold text-lg mb-4">2. Choisissez une date</h4>
+                        <div class="mb-6">
+                            <div class="flex justify-between items-center mb-4">
+                                <button id="prevMonth" class="text-blue-600 hover:text-blue-800">
+                                    <i class="fas fa-chevron-left"></i>
+                                </button>
+                                <h5 id="currentMonth" class="font-medium text-lg">Mois en cours</h5>
+                                <button id="nextMonth" class="text-blue-600 hover:text-blue-800">
+                                    <i class="fas fa-chevron-right"></i>
+                                </button>
+                            </div>
+                            <div id="calendar" class="grid grid-cols-7 gap-2 mb-4">
+                                <!-- Calendar will be generated here -->
+                            </div>
+                        </div>
+                        <div class="flex justify-between">
+                            <button id="backToStep1" class="text-blue-600 hover:text-blue-800 font-medium">
+                                <i class="fas fa-arrow-left mr-2"></i> Retour
+                            </button>
+                            <button id="nextToStep3" class="bg-blue-600 text-white px-6 py-2 rounded-lg font-medium hover:bg-blue-700 transition disabled:opacity-50" disabled>
+                                Suivant <i class="fas fa-arrow-right ml-2"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Step 3: Select Time -->
+                    <div id="step3" class="hidden fade-in">
+                        <h4 class="font-semibold text-lg mb-4">3. Sélectionnez un créneau horaire</h4>
+                        <div class="mb-6">
+                            <p id="selectedDateDisplay" class="text-gray-700 mb-4">Date sélectionnée: <span class="font-medium">15 juin 2023</span></p>
+                            <div id="timeSlots" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+                                <!-- Time slots will be generated here -->
+                            </div>
+                        </div>
+                        <div class="flex justify-between">
+                            <button id="backToStep2" class="text-blue-600 hover:text-blue-800 font-medium">
+                                <i class="fas fa-arrow-left mr-2"></i> Retour
+                            </button>
+                            <button id="nextToStep4" class="bg-blue-600 text-white px-6 py-2 rounded-lg font-medium hover:bg-blue-700 transition disabled:opacity-50" disabled>
+                                Suivant <i class="fas fa-arrow-right ml-2"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Step 4: Patient Information -->
+                    <div id="step4" class="hidden fade-in">
+                        <h4 class="font-semibold text-lg mb-4">4. Vos informations</h4>
+                        <form id="patientForm" class="mb-6">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                                <div>
+                                    <label for="firstName" class="block text-gray-700 mb-2">Prénom</label>
+                                    <input type="text" id="firstName" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                                </div>
+                                <div>
+                                    <label for="lastName" class="block text-gray-700 mb-2">Nom</label>
+                                    <input type="text" id="lastName" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                                </div>
+                            </div>
+                            <div class="mb-4">
+                                <label for="email" class="block text-gray-700 mb-2">Email</label>
+                                <input type="email" id="email" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                            </div>
+                            <div class="mb-4">
+                                <label for="phone" class="block text-gray-700 mb-2">Téléphone</label>
+                                <input type="tel" id="phone" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                            </div>
+                            <div class="mb-4">
+                                <label for="reason" class="block text-gray-700 mb-2">Motif de consultation</label>
+                                <textarea id="reason" rows="3" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                            </div>
+                        </form>
+                        <div class="flex justify-between">
+                            <button id="backToStep3" class="text-blue-600 hover:text-blue-800 font-medium">
+                                <i class="fas fa-arrow-left mr-2"></i> Retour
+                            </button>
+                            <button id="confirmBooking" class="bg-blue-600 text-white px-6 py-2 rounded-lg font-medium hover:bg-blue-700 transition">
+                                Confirmer <i class="fas fa-check ml-2"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Login Modal -->
+        <div id="loginModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+            <div class="bg-white rounded-xl shadow-xl w-full max-w-md">
+                <div class="flex justify-between items-center p-6 border-b">
+                    <h3 class="text-xl font-bold">Connexion</h3>
+                    <button id="closeLoginModal" class="text-gray-500 hover:text-gray-700">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                
+                <div class="p-6">
+                    <div class="mb-6">
+                        <div class="flex justify-center mb-6">
+                            <div class="flex space-x-2">
+                                <button id="patientLoginTab" class="px-4 py-2 font-medium border-b-2 border-green-600 text-green-600">
+                                    Patient
+                                </button>
+                                <button id="staffLoginTab" class="px-4 py-2 font-medium text-gray-500 hover:text-gray-700">
+                                    Personnel
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Patient Login -->
+                        <div id="patientLoginForm">
+                            <div class="mb-4">
+                                <label for="patientEmail" class="block text-gray-700 mb-2">Email</label>
+                                <input type="email" id="patientEmail" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="votre@email.com">
+                            </div>
+                            <div class="mb-6">
+                                <label for="patientPassword" class="block text-gray-700 mb-2">Mot de passe</label>
+                                <input type="password" id="patientPassword" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="••••••••">
+                            </div>
+                            <button id="patientLoginBtn" class="w-full bg-green-600 text-white px-6 py-3 rounded-lg font-medium hover:bg-green-700 transition mb-4">
+                                Se connecter
+                            </button>
+                            <p class="text-center text-gray-600">
+                                Pas encore de compte ? <a href="#" class="text-blue-600 hover:underline">S'inscrire</a>
+                            </p>
+                        </div>
+                        
+                        <!-- Staff Login (hidden by default) -->
+                        <div id="staffLoginForm" class="hidden">
+                            <div class="mb-4">
+                                <label for="staffEmail" class="block text-gray-700 mb-2">Email professionnel</label>
+                                <input type="email" id="staffEmail" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="nom@clinique.com">
+                            </div>
+                            <div class="mb-6">
+                                <label for="staffPassword" class="block text-gray-700 mb-2">Mot de passe</label>
+                                <input type="password" id="staffPassword" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="••••••••">
+                            </div>
+                            <button id="staffLoginBtn" class="w-full bg-green-600 text-white px-6 py-3 rounded-lg font-medium hover:bg-green-700 transition">
+                                Connexion professionnelle
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Confirmation Modal -->
+        <div id="confirmationModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+            <div class="bg-white rounded-xl shadow-xl w-full max-w-md">
+                <div class="p-6 text-center">
+                    <div class="bg-green-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-check text-green-600 text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">Rendez-vous confirmé !</h3>
+                    <p id="confirmationDetails" class="text-gray-600 mb-6">
+                        Votre rendez-vous avec le Dr. Dupont est confirmé pour le 15 juin 2023 à 14h30.
+                    </p>
+                    <p class="text-gray-600 mb-6">
+                        Vous allez recevoir une confirmation par email avec toutes les informations.
+                    </p>
+                    <button id="closeConfirmationModal" class="bg-green-600 text-white px-6 py-2 rounded-lg font-medium hover:bg-green-700 transition">
+                        Fermer
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-8">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                    <h3 class="text-xl font-bold mb-4">SantéPlus</h3>
+                    <p class="text-gray-400">Centre médical offrant des soins de qualité depuis 2010.</p>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-4">Liens rapides</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-gray-400 hover:text-white transition">Accueil</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition">Médecins</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition">Services</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition">Contact</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-4">Nos horaires</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li>Lundi - Vendredi: 8h - 19h</li>
+                        <li>Samedi: 9h - 17h</li>
+                        <li>Dimanche: Urgences uniquement</li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-4">Contact</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><i class="fas fa-map-marker-alt mr-2"></i> 123 Rue de la Santé, Paris</li>
+                        <li><i class="fas fa-phone mr-2"></i> 01 23 45 67 89</li>
+                        <li><i class="fas fa-envelope mr-2"></i> contact@santeplus.fr</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-gray-700 mt-8 pt-8 text-center text-gray-400">
+                <p>&copy; 2023 SantéPlus. Tous droits réservés.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Sample data for doctors
+        const doctors = [
+            {
+                id: 1,
+                name: "Dr. Sophie Martin",
+                specialty: "Médecin généraliste",
+                image: "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1470&q=80",
+                description: "Spécialisée en médecine générale avec 15 ans d'expérience. Consultations pour adultes et enfants.",
+                available: true
+            },
+            {
+                id: 2,
+                name: "Dr. Jean Dupont",
+                specialty: "Cardiologue",
+                image: "https://images.unsplash.com/photo-1622253692010-333f2da60341?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1528&q=80",
+                description: "Expert en cardiologie avec une approche préventive. Consultations approfondies et suivi personnalisé.",
+                available: true
+            },
+            {
+                id: 3,
+                name: "Dr. Marie Lambert",
+                specialty: "Pédiatre",
+                image: "https://images.unsplash.com/photo-1594824476967-48c8b964273f?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1470&q=80",
+                description: "Spécialiste des enfants et adolescents. Approche douce et rassurante pour les jeunes patients.",
+                available: true
+            },
+            {
+                id: 4,
+                name: "Dr. Pierre Lefèvre",
+                specialty: "Dermatologue",
+                image: "https://images.unsplash.com/photo-1594824476967-48c8b964273f?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1470&q=80",
+                description: "Expert en dermatologie médicale et esthétique. Diagnostic et traitement des affections cutanées.",
+                available: false
+            },
+            {
+                id: 5,
+                name: "Dr. Claire Bernard",
+                specialty: "Gynécologue",
+                image: "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1470&q=80",
+                description: "Spécialiste en gynécologie-obstétrique. Consultations pour femmes de tous âges.",
+                available: true
+            },
+            {
+                id: 6,
+                name: "Dr. Thomas Moreau",
+                specialty: "Ophtalmologue",
+                image: "https://images.unsplash.com/photo-1622253692010-333f2da60341?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1528&q=80",
+                description: "Expert en ophtalmologie. Diagnostic et traitement des troubles oculaires.",
+                available: true
+            }
+        ];
+
+        // Sample time slots
+        const timeSlots = [
+            "08:00", "08:30", "09:00", "09:30", "10:00", "10:30", 
+            "11:00", "11:30", "14:00", "14:30", "15:00", "15:30", 
+            "16:00", "16:30", "17:00", "17:30"
+        ];
+
+        // Current selected doctor, date and time
+        let selectedDoctor = null;
+        let selectedDate = null;
+        let selectedTime = null;
+
+        // DOM Elements
+        const bookingModal = document.getElementById('bookingModal');
+        const loginModal = document.getElementById('loginModal');
+        const confirmationModal = document.getElementById('confirmationModal');
+        const bookNowBtn = document.getElementById('bookNowBtn');
+        const loginBtn = document.getElementById('loginBtn');
+        const closeModal = document.getElementById('closeModal');
+        const closeLoginModal = document.getElementById('closeLoginModal');
+        const closeConfirmationModal = document.getElementById('closeConfirmationModal');
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const mobileMenu = document.getElementById('mobileMenu');
+        const patientLoginTab = document.getElementById('patientLoginTab');
+        const staffLoginTab = document.getElementById('staffLoginTab');
+        const patientLoginForm = document.getElementById('patientLoginForm');
+        const staffLoginForm = document.getElementById('staffLoginForm');
+        
+        // Booking steps
+        const step1 = document.getElementById('step1');
+        const step2 = document.getElementById('step2');
+        const step3 = document.getElementById('step3');
+        const step4 = document.getElementById('step4');
+        const nextToStep2 = document.getElementById('nextToStep2');
+        const backToStep1 = document.getElementById('backToStep1');
+        const nextToStep3 = document.getElementById('nextToStep3');
+        const backToStep2 = document.getElementById('backToStep2');
+        const nextToStep4 = document.getElementById('nextToStep4');
+        const backToStep3 = document.getElementById('backToStep3');
+        const confirmBooking = document.getElementById('confirmBooking');
+        const confirmationDetails = document.getElementById('confirmationDetails');
+        
+        // Calendar elements
+        const prevMonthBtn = document.getElementById('prevMonth');
+        const nextMonthBtn = document.getElementById('nextMonth');
+        const currentMonthDisplay = document.getElementById('currentMonth');
+        const calendar = document.getElementById('calendar');
+        
+        // Time slots container
+        const timeSlotsContainer = document.getElementById('timeSlots');
+        const selectedDateDisplay = document.getElementById('selectedDateDisplay');
+        
+        // Doctor selection containers
+        const doctorsContainer = document.querySelector('.grid-cols-1.sm\\:grid-cols-2.lg\\:grid-cols-3');
+        const modalDoctorsContainer = document.querySelector('#step1 .grid-cols-1.sm\\:grid-cols-2');
+
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', function() {
+            // Load doctors
+            renderDoctors();
+            renderModalDoctors();
+            
+            // Set up calendar
+            setupCalendar();
+            
+            // Event listeners
+            setupEventListeners();
+        });
+
+        function renderDoctors() {
+            doctorsContainer.innerHTML = '';
+            doctors.forEach(doctor => {
+                const doctorCard = document.createElement('div');
+                doctorCard.className = `bg-white rounded-lg shadow-md overflow-hidden doctor-card transition ${doctor.available ? '' : 'opacity-70'}`;
+                
+                doctorCard.innerHTML = `
+                    <img src="${doctor.image}" alt="${doctor.name}" class="w-full h-48 object-cover">
+                    <div class="p-4">
+                        <h3 class="font-bold text-lg mb-1">${doctor.name}</h3>
+                        <p class="text-green-600 font-medium mb-2">${doctor.specialty}</p>
+                        <p class="text-gray-600 text-sm mb-4">${doctor.description}</p>
+                        ${doctor.available ? 
+                            `<button class="w-full bg-blue-600 text-white py-2 rounded-lg font-medium hover:bg-blue-700 transition book-btn" data-id="${doctor.id}">
+                                Prendre RDV
+                            </button>` :
+                            `<button class="w-full bg-gray-400 text-white py-2 rounded-lg font-medium cursor-not-allowed" disabled>
+                                Indisponible
+                            </button>`
+                        }
+                    </div>
+                `;
+                
+                doctorsContainer.appendChild(doctorCard);
+            });
+        }
+
+        function renderModalDoctors() {
+            modalDoctorsContainer.innerHTML = '';
+            doctors.forEach(doctor => {
+                if (!doctor.available) return;
+                
+                const doctorCard = document.createElement('div');
+                doctorCard.className = `bg-white rounded-lg shadow-md overflow-hidden doctor-card transition cursor-pointer border-2 border-transparent hover:border-green-500`;
+                doctorCard.dataset.id = doctor.id;
+                
+                doctorCard.innerHTML = `
+                    <img src="${doctor.image}" alt="${doctor.name}" class="w-full h-40 object-cover">
+                    <div class="p-4">
+                        <h3 class="font-bold text-lg mb-1">${doctor.name}</h3>
+                        <p class="text-blue-600 font-medium mb-2">${doctor.specialty}</p>
+                        <p class="text-gray-600 text-sm">${doctor.description}</p>
+                    </div>
+                `;
+                
+                doctorCard.addEventListener('click', function() {
+                    // Remove selected class from all cards
+                    document.querySelectorAll('#step1 .doctor-card').forEach(card => {
+                        card.classList.remove('border-green-600', 'bg-green-50');
+                    });
+                    
+                    // Add selected class to clicked card
+                    this.classList.add('border-blue-600', 'bg-blue-50');
+                    
+                    // Enable next button
+                    nextToStep2.disabled = false;
+                    
+                    // Set selected doctor
+                    selectedDoctor = doctors.find(d => d.id === parseInt(this.dataset.id));
+                });
+                
+                modalDoctorsContainer.appendChild(doctorCard);
+            });
+        }
+
+        function setupCalendar() {
+            const now = new Date();
+            const currentMonth = now.getMonth();
+            const currentYear = now.getFullYear();
+            
+            renderCalendar(currentMonth, currentYear);
+            
+            prevMonthBtn.addEventListener('click', function() {
+                const month = parseInt(currentMonthDisplay.dataset.month);
+                const year = parseInt(currentMonthDisplay.dataset.year);
+                
+                let newMonth = month - 1;
+                let newYear = year;
+                
+                if (newMonth < 0) {
+                    newMonth = 11;
+                    newYear--;
+                }
+                
+                renderCalendar(newMonth, newYear);
+            });
+            
+            nextMonthBtn.addEventListener('click', function() {
+                const month = parseInt(currentMonthDisplay.dataset.month);
+                const year = parseInt(currentMonthDisplay.dataset.year);
+                
+                let newMonth = month + 1;
+                let newYear = year;
+                
+                if (newMonth > 11) {
+                    newMonth = 0;
+                    newYear++;
+                }
+                
+                renderCalendar(newMonth, newYear);
+            });
+        }
+
+        function renderCalendar(month, year) {
+            // Set month and year in the display
+            const monthNames = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"];
+            currentMonthDisplay.textContent = `${monthNames[month]} ${year}`;
+            currentMonthDisplay.dataset.month = month;
+            currentMonthDisplay.dataset.year = year;
+            
+            // Get first day of month and total days in month
+            const firstDay = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            
+            // Get today's date for comparison
+            const today = new Date();
+            const isCurrentMonth = today.getMonth() === month && today.getFullYear() === year;
+            
+            // Clear calendar
+            calendar.innerHTML = '';
+            
+            // Add day names
+            const dayNames = ["Dim", "Lun", "Mar", "Mer", "Jeu", "Ven", "Sam"];
+            dayNames.forEach(day => {
+                const dayElement = document.createElement('div');
+                dayElement.className = 'text-center font-medium text-gray-500 text-sm py-2';
+                dayElement.textContent = day;
+                calendar.appendChild(dayElement);
+            });
+            
+            // Add empty cells for days before the first day of the month
+            for (let i = 0; i < firstDay; i++) {
+                const emptyCell = document.createElement('div');
+                emptyCell.className = 'h-10';
+                calendar.appendChild(emptyCell);
+            }
+            
+            // Add days of the month
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dayElement = document.createElement('div');
+                dayElement.className = 'text-center py-2 cursor-pointer rounded-full hover:bg-blue-100 transition';
+                
+                // Disable past days in current month
+                if (isCurrentMonth && day < today.getDate()) {
+                    dayElement.classList.add('text-gray-400', 'cursor-not-allowed', 'hover:bg-transparent');
+                } else {
+                    dayElement.classList.add('hover:bg-blue-100');
+                    dayElement.addEventListener('click', function() {
+                        // Remove selected class from all days
+                        document.querySelectorAll('#calendar > div').forEach(el => {
+                            if (el.classList.contains('bg-blue-600')) {
+                                el.classList.remove('bg-blue-600', 'text-white');
+                                el.classList.add('hover:bg-blue-100');
+                            }
+                        });
+                        
+                        // Add selected class to clicked day
+                        this.classList.add('bg-green-600', 'text-white');
+                        this.classList.remove('hover:bg-green-100');
+                        
+                        // Enable next button
+                        nextToStep3.disabled = false;
+                        
+                        // Set selected date
+                        selectedDate = new Date(year, month, day);
+                        
+                        // Update time slots display
+                        updateTimeSlotsDisplay();
+                    });
+                }
+                
+                dayElement.textContent = day;
+                calendar.appendChild(dayElement);
+            }
+        }
+
+        function updateTimeSlotsDisplay() {
+            if (!selectedDate) return;
+            
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            selectedDateDisplay.innerHTML = `Date sélectionnée: <span class="font-medium">${selectedDate.toLocaleDateString('fr-FR', options)}</span>`;
+            
+            // Clear existing time slots
+            timeSlotsContainer.innerHTML = '';
+            
+            // Add time slots
+            timeSlots.forEach(time => {
+                const timeSlot = document.createElement('div');
+                timeSlot.className = 'text-center py-2 border rounded-lg cursor-pointer time-slot hover:bg-green-600 hover:text-white transition';
+                timeSlot.textContent = time;
+                
+                timeSlot.addEventListener('click', function() {
+                    // Remove selected class from all time slots
+                    document.querySelectorAll('.time-slot').forEach(slot => {
+                        slot.classList.remove('selected-slot');
+                    });
+                    
+                    // Add selected class to clicked slot
+                    this.classList.add('selected-slot');
+                    
+                    // Enable next button
+                    nextToStep4.disabled = false;
+                    
+                    // Set selected time
+                    selectedTime = time;
+                });
+                
+                timeSlotsContainer.appendChild(timeSlot);
+            });
+        }
+
+        function setupEventListeners() {
+            // Mobile menu toggle
+            mobileMenuBtn.addEventListener('click', function() {
+                mobileMenu.classList.toggle('hidden');
+            });
+            
+            // Open booking modal
+            bookNowBtn.addEventListener('click', function() {
+                bookingModal.classList.remove('hidden');
+                document.body.style.overflow = 'hidden';
+            });
+            
+            // Open login modal
+            loginBtn.addEventListener('click', function() {
+                loginModal.classList.remove('hidden');
+                document.body.style.overflow = 'hidden';
+            });
+            
+            // Close modals
+            closeModal.addEventListener('click', function() {
+                bookingModal.classList.add('hidden');
+                document.body.style.overflow = 'auto';
+                resetBookingSteps();
+            });
+            
+            closeLoginModal.addEventListener('click', function() {
+                loginModal.classList.add('hidden');
+                document.body.style.overflow = 'auto';
+            });
+            
+            closeConfirmationModal.addEventListener('click', function() {
+                confirmationModal.classList.add('hidden');
+                document.body.style.overflow = 'auto';
+                resetBookingSteps();
+            });
+            
+            // Login tabs
+            patientLoginTab.addEventListener('click', function() {
+                patientLoginTab.classList.add('border-blue-600', 'text-blue-600');
+                patientLoginTab.classList.remove('text-gray-500');
+                staffLoginTab.classList.remove('border-blue-600', 'text-blue-600');
+                staffLoginTab.classList.add('text-gray-500');
+                patientLoginForm.classList.remove('hidden');
+                staffLoginForm.classList.add('hidden');
+            });
+            
+            staffLoginTab.addEventListener('click', function() {
+                staffLoginTab.classList.add('border-blue-600', 'text-blue-600');
+                staffLoginTab.classList.remove('text-gray-500');
+                patientLoginTab.classList.remove('border-blue-600', 'text-blue-600');
+                patientLoginTab.classList.add('text-gray-500');
+                staffLoginForm.classList.remove('hidden');
+                patientLoginForm.classList.add('hidden');
+            });
+            
+            // Booking steps navigation
+            nextToStep2.addEventListener('click', function() {
+                step1.classList.add('hidden');
+                step2.classList.remove('hidden');
+            });
+            
+            backToStep1.addEventListener('click', function() {
+                step2.classList.add('hidden');
+                step1.classList.remove('hidden');
+            });
+            
+            nextToStep3.addEventListener('click', function() {
+                step2.classList.add('hidden');
+                step3.classList.remove('hidden');
+            });
+            
+            backToStep2.addEventListener('click', function() {
+                step3.classList.add('hidden');
+                step2.classList.remove('hidden');
+            });
+            
+            nextToStep4.addEventListener('click', function() {
+                step3.classList.add('hidden');
+                step4.classList.remove('hidden');
+            });
+            
+            backToStep3.addEventListener('click', function() {
+                step4.classList.add('hidden');
+                step3.classList.remove('hidden');
+            });
+            
+            // Confirm booking
+            confirmBooking.addEventListener('click', function() {
+                // In a real app, you would send this data to your backend
+                const patientData = {
+                    firstName: document.getElementById('firstName').value,
+                    lastName: document.getElementById('lastName').value,
+                    email: document.getElementById('email').value,
+                    phone: document.getElementById('phone').value,
+                    reason: document.getElementById('reason').value,
+                    doctor: selectedDoctor.name,
+                    date: selectedDate.toLocaleDateString('fr-FR'),
+                    time: selectedTime
+                };
+                
+                // Show confirmation
+                confirmationDetails.textContent = `Votre rendez-vous avec ${selectedDoctor.name} est confirmé pour le ${selectedDate.toLocaleDateString('fr-FR', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })} à ${selectedTime}.`;
+                
+                bookingModal.classList.add('hidden');
+                confirmationModal.classList.remove('hidden');
+            });
+            
+            // Doctor booking buttons
+            document.addEventListener('click', function(e) {
+                if (e.target.classList.contains('book-btn')) {
+                    const doctorId = parseInt(e.target.dataset.id);
+                    selectedDoctor = doctors.find(d => d.id === doctorId);
+                    
+                    // Open booking modal and go directly to step 2
+                    bookingModal.classList.remove('hidden');
+                    document.body.style.overflow = 'hidden';
+                    
+                    step1.classList.add('hidden');
+                    step2.classList.remove('hidden');
+                    
+                    // Highlight the selected doctor in step 1
+                    document.querySelectorAll('#step1 .doctor-card').forEach(card => {
+                        if (parseInt(card.dataset.id) === doctorId) {
+                            card.classList.add('border-blue-600', 'bg-blue-50');
+                        } else {
+                            card.classList.remove('border-blue-600', 'bg-blue-50');
+                        }
+                    });
+                    
+                    // Enable next button
+                    nextToStep2.disabled = false;
+                }
+            });
+        }
+
+        function resetBookingSteps() {
+            // Reset all steps
+            step1.classList.remove('hidden');
+            step2.classList.add('hidden');
+            step3.classList.add('hidden');
+            step4.classList.add('hidden');
+            
+            // Reset selected values
+            selectedDoctor = null;
+            selectedDate = null;
+            selectedTime = null;
+            
+            // Reset buttons
+            nextToStep2.disabled = true;
+            nextToStep3.disabled = true;
+            nextToStep4.disabled = true;
+            
+            // Reset form
+            document.getElementById('patientForm').reset();
+            
+            // Reset selections in UI
+            document.querySelectorAll('#step1 .doctor-card').forEach(card => {
+                card.classList.remove('border-blue-600', 'bg-blue-50');
+            });
+            
+            document.querySelectorAll('#calendar > div').forEach(el => {
+                el.classList.remove('bg-blue-600', 'text-white');
+                if (!el.classList.contains('text-gray-400')) {
+                    el.classList.add('hover:bg-blue-100');
+                }
+            });
+            
+            document.querySelectorAll('.time-slot').forEach(slot => {
+                slot.classList.remove('selected-slot');
+            });
+            
+            // Reset calendar to current month
+            const now = new Date();
+            renderCalendar(now.getMonth(), now.getFullYear());
+        }
+    </script>
+</body>
+</html>
